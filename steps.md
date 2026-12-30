@@ -1,8 +1,5 @@
-Public IP -> 15.237.184.37
-
 # Only first time
 
-- generate secret key
 
 ```python
 python3 -c "from django.core.management.utils import get_random_secret_key; print(get_secret_key())"
@@ -61,7 +58,7 @@ server {
 
 ```
  rsync -avz --exclude '__pycache__' --exclude '.env' --exclude 'data' --exclude '.venv' --exclude
- '*.pyc' ./ ec2-user@15.237.184.37:/srv/app
+ '*.pyc' ./ ec2-user@<public-IP>:/srv/app
 ```
 
 Then restart gunicorn service in the server
