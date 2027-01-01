@@ -45,7 +45,7 @@ def customers(request: HttpRequest) -> HttpResponse:
 
 
 def breads(request: HttpRequest) -> HttpResponse:
-    breads = Bread.objects.all().order_by("name")
+    breads = Bread.objects.all()
     context = {"breads": breads}
     return render(request, "core/breads.html", context)
 

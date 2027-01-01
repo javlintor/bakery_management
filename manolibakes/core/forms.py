@@ -26,10 +26,11 @@ class CustomerForm(ModelForm):
 class BreadForm(ModelForm):
     name = forms.CharField(label="Nombre", max_length=100)
     image = forms.ImageField(label="Imagen", required=False)
+    position = forms.IntegerField(label="Orden", min_value=1)
 
     class Meta:
         model = Bread
-        fields = ["name", "image"]
+        fields = ["name", "image", "position"]
 
     def clean_image(self) -> UploadedFile | None:
         uploaded_file = self.cleaned_data.get("image")

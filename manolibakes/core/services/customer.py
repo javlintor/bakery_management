@@ -35,7 +35,7 @@ def get_customer_final_orders(customer_id: int, date: datetime.date) -> list[Ord
         Value(0),
         output_field=IntegerField(),
     )
-    breads = Bread.objects.annotate(number=number_annotation).order_by("name")
+    breads = Bread.objects.annotate(number=number_annotation)
     return [
         OrderDTO(
             name=bread.name,
@@ -59,7 +59,7 @@ def get_daily_defaults(customer_id: int) -> list[OrderDTO]:
         Value(0),
         output_field=IntegerField(),
     )
-    breads = Bread.objects.annotate(number=number_annotation).order_by("name")
+    breads = Bread.objects.annotate(number=number_annotation)
     return [
         OrderDTO(
             name=bread.name,

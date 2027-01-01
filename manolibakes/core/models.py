@@ -25,10 +25,12 @@ class Bread(models.Model):
         null=True,
         blank=True,
     )
+    position = models.PositiveIntegerField()
 
     class Meta:
         verbose_name = "bread"
         verbose_name_plural = "breads"
+        ordering = ["position", "name"]
 
     def __str__(self) -> str:
         return self.name

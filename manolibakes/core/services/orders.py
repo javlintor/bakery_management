@@ -7,10 +7,6 @@ if TYPE_CHECKING:
     import datetime
 
 
-def _order_dto_sort_key(order_dto: OrderDTO) -> tuple[int, str]:
-    return (-order_dto.number, order_dto.name)
-
-
 def _build_orders_map(date: datetime.date) -> dict[tuple[int, int], int]:
     orders = Order.objects.filter(date=date).values("customer_id", "bread_id", "number")
     return {
@@ -58,5 +54,4 @@ def get_orders(date: datetime.date) -> list[OrderDTO]:
         )
         for bread in breads
     ]
-    result.sort(key=_order_dto_sort_key)
     return result
