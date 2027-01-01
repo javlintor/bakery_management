@@ -5,23 +5,42 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('core', '0008_customer_unique_name_lastname'),
+        ("core", "0008_customer_unique_name_lastname"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='DailyDefaults',
+            name="DailyDefaults",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('number', models.PositiveIntegerField(default=0)),
-                ('bread', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='core.bread')),
-                ('customer', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='core.customer')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("number", models.PositiveIntegerField(default=0)),
+                (
+                    "bread",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE, to="core.bread"
+                    ),
+                ),
+                (
+                    "customer",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE, to="core.customer"
+                    ),
+                ),
             ],
         ),
         migrations.AddConstraint(
-            model_name='dailydefaults',
-            constraint=models.UniqueConstraint(fields=('customer', 'bread'), name='unique-daily-default'),
+            model_name="dailydefaults",
+            constraint=models.UniqueConstraint(
+                fields=("customer", "bread"), name="unique-daily-default"
+            ),
         ),
     ]

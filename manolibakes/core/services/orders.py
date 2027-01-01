@@ -60,4 +60,3 @@ def get_orders(date: datetime.date) -> list[OrderDTO]:
     ]
     result.sort(key=_order_dto_sort_key)
     return result
-

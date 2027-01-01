@@ -5,15 +5,14 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('core', '0014_bread_image'),
+        ("core", "0014_bread_image"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='bread',
-            name='name',
+            model_name="bread",
+            name="name",
             field=core.fields.TitleCaseCharField(max_length=200),
         ),
     ]

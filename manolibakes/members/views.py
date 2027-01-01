@@ -29,4 +29,3 @@ def login_user(request: HttpRequest) -> HttpResponse:
 def logout_user(request: HttpRequest) -> HttpResponse:
     logout(request=request)
     return redirect(to="members:login")
-

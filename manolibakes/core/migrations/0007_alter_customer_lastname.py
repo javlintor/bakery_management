@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('core', '0006_alter_order_number'),
+        ("core", "0006_alter_order_number"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='customer',
-            name='lastname',
+            model_name="customer",
+            name="lastname",
             field=models.CharField(max_length=200, null=True),
         ),
     ]

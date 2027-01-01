@@ -4,14 +4,15 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('core', '0004_alter_weeklydefaults_weekday'),
+        ("core", "0004_alter_weeklydefaults_weekday"),
     ]
 
     operations = [
         migrations.AddConstraint(
-            model_name='order',
-            constraint=models.UniqueConstraint(fields=('customer', 'bread', 'date'), name='unique-order'),
+            model_name="order",
+            constraint=models.UniqueConstraint(
+                fields=("customer", "bread", "date"), name="unique-order"
+            ),
         ),
     ]

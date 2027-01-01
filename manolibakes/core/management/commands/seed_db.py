@@ -332,4 +332,3 @@ class Command(BaseCommand):
         create_order_overrides(customers=customers, breads=breads)
 
         self.stdout.write(self.style.SUCCESS("Database seeded successfully."))
-

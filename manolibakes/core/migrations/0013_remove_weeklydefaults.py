@@ -4,17 +4,16 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('core', '0012_alter_bread_options_alter_customer_lastname'),
+        ("core", "0012_alter_bread_options_alter_customer_lastname"),
     ]
 
     operations = [
         migrations.RemoveConstraint(
-            model_name='weeklydefaults',
-            name='unique-weekly-default',
+            model_name="weeklydefaults",
+            name="unique-weekly-default",
         ),
         migrations.DeleteModel(
-            name='WeeklyDefaults',
+            name="WeeklyDefaults",
         ),
     ]

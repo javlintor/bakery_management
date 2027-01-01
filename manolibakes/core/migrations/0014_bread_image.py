@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('core', '0013_remove_weeklydefaults'),
+        ("core", "0013_remove_weeklydefaults"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='bread',
-            name='image',
-            field=models.ImageField(blank=True, null=True, upload_to='breads/'),
+            model_name="bread",
+            name="image",
+            field=models.ImageField(blank=True, null=True, upload_to="breads/"),
         ),
     ]

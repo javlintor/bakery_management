@@ -4,14 +4,15 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('core', '0007_alter_customer_lastname'),
+        ("core", "0007_alter_customer_lastname"),
     ]
 
     operations = [
         migrations.AddConstraint(
-            model_name='customer',
-            constraint=models.UniqueConstraint(fields=('name', 'lastname'), name='unique-name-lastname'),
+            model_name="customer",
+            constraint=models.UniqueConstraint(
+                fields=("name", "lastname"), name="unique-name-lastname"
+            ),
         ),
     ]
