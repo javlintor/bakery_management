@@ -39,8 +39,16 @@ server {
         listen 80;
         server_name _;
 
+        # Bread images are allowed up to 5 MB (BREAD_IMAGE_MAX_BYTES in core/forms.py);
+        # leave some headroom for multipart overhead.
+        client_max_body_size 10m;
+
         location /static/ {
                 alias /srv/app/staticfiles/;
+        }
+
+        location /media/ {
+                alias /srv/app/media/;
         }
 
         location / {
@@ -65,4 +73,10 @@ Then restart gunicorn service in the server
 
 ```
 sudo systemctl restart gunicorn.service
+```
+
+If the nginx config changes, also reload nginx:
+
+```
+sudo nginx -t && sudo systemctl reload nginx
 ```
