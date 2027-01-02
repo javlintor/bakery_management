@@ -1,0 +1,114 @@
+name: Deploy to production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host deploy-target
+            HostName $SSH_HOST
+            User $SSH_USER
+            Port 22
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            UserKnownHostsFile ~/.ssh/known_hosts
+          EOF
+          chmod 600 ~/.ssh/config
+          ssh -o BatchMode=yes deploy-target 'echo "SSH connection OK"'
+
+      - name: Sync code with rsync
+        run: |
+          set -euo pipefail
+          rsync -az --delete \
+            --exclude '.git/' \
+            --exclude '.github/' \
+            --exclude '.env' \
+            --exclude '.venv/' \
+            --exclude 'data/' \
+            --exclude 'media/' \
+            --exclude 'staticfiles/' \
+            --exclude '__pycache__/' \
+            --exclude '.ruff_cache/' \
+            --exclude '.pytest_cache/' \
+            --exclude '*.pyc' \
+            --exclude '*.sqlite3' \
+            -e "ssh -F ~/.ssh/config" \
+            ./ deploy-target:/srv/app/
+
+      - name: Deploy on server
+        run: |
+          set -euo pipefail
+          ssh -F ~/.ssh/config deploy-target "bash -s -- '$SSH_HOST'" <<'REMOTE'
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+
+          ALLOWED_HOST="$1"
+          DB=/srv/app/data/db.sqlite3
+
+          if [ -f "$DB" ]; then
+            cp "$DB" "$DB.bak-$(date +%Y%m%d-%H%M%S)"
+          fi
+
+          cd /srv/app
+          uv sync --frozen
+
+          cd /srv/app/manolibakes
+          uv run --no-sync --env-file /srv/app/.env python manage.py migrate --noinput
+          uv run --no-sync --env-file /srv/app/.env python manage.py collectstatic --noinput
+
+          sudo -n /usr/bin/systemctl restart gunicorn.service
+          sleep 2
+
+          if ! systemctl is-active --quiet gunicorn.service; then
+            echo "gunicorn is not active"
+            sudo -n /usr/bin/systemctl status gunicorn.service --no-pager || true
+            journalctl -u gunicorn.service -n 50 --no-pager || true
+            exit 1
+          fi
+
+          HTTP_CODE=$(curl -s -o /dev/null -w '%{http_code}' -H "Host: $ALLOWED_HOST" http://127.0.0.1/ || true)
+          echo "Health check: HTTP $HTTP_CODE (Host: $ALLOWED_HOST)"
+          case "$HTTP_CODE" in
+            200|301|302) ;;
+            *)
+              echo "Health check failed"
+              sudo -n /usr/bin/systemctl status gunicorn.service --no-pager || true
+              journalctl -u gunicorn.service -n 50 --no-pager || true
+              exit 1
+              ;;
+          esac
+          REMOTE
